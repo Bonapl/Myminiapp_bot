@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="theme-color" content="#10152d">
+    <title>Aurora Shop | Telegram Mini App</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+        :root {
+            --bg: #10152d;
+            --surface: rgba(255, 255, 255, .075);
+            --surface2: rgba(255, 255, 255, .11);
+            --text: #f7f8ff;
+            --muted: #a5aec8;
+            --border: rgba(255, 255, 255, .12);
+            --primary: #8b7cff;
+            --secondary: #38d9c5;
+            --pink: #f48acb;
+            --danger: #ff657b;
+            --shadow: 0 15px 45px rgba(0, 0, 0, .2);
+        }
+
+        body.light {
+            --bg: #f3f5ff;
+            --surface: rgba(255, 255, 255, .75);
+            --surface2: rgba(255, 255, 255, .95);
+            --text: #202541;
+            --muted: #747c98;
+            --border: rgba(45, 55, 100, .1);
+            --shadow: 0 12px 35px rgba(40, 50, 100, .09);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 95px;
+            transition: background .3s, color .3s;
+            overflow-x: hidden;
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .aurora {
+            position: fixed;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: .28;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .aurora.one {
+            background: #795cff;
+            top: -90px;
+            left: -90px;
+        }
+
+        .aurora.two {
+            background: #16cdb8;
+            top: 38%;
+            right: -150px;
+        }
+
+        .aurora.three {
+            background: #ed63b7;
+            bottom: -120px;
+            left: 5%;
+        }
+
+        .app {
+            max-width: 620px;
+            margin: auto;
+            padding: 18px 16px;
+        }
+
+        .glass {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: var(--shadow);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-icon {
+            width: 45px;
+            height: 45px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #8876ff, #32d7c2);
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 6px 25px rgba(123, 110, 255, .35);
+        }
+
+        .brand h2 {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 9px;
+        }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .count {
+            position: absolute;
+            right: -5px;
+            top: -5px;
+            width: 18px;
+            height: 18px;
+            background: var(--pink);
+            color: white;
+            font-size: 10px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+            animation: fade .3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .greeting {
+            margin-bottom: 18px;
+        }
+
+        .greeting p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .greeting h2 {
+            font-size: 21px;
+            margin-top: 4px;
+        }
+
+        /* Hero */
+        .hero {
+            border-radius: 24px;
+            padding: 23px 20px;
+            min-height: 190px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #5549bd, #9874eb 55%, #24bfae);
+            box-shadow: 0 15px 35px rgba(112, 90, 225, .22);
+            margin-bottom: 23px;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .13);
+            right: -30px;
+            top: -65px;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, .3);
+            right: 30px;
+            bottom: -65px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 75%;
+        }
+
+        .hero small {
+            background: rgba(255, 255, 255, .2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+        }
+
+        .hero h2 {
+            color: white;
+            font-size: 23px;
+            line-height: 1.55;
+            margin: 13px 0 5px;
+        }
+
+        .hero p {
+            font-size: 11px;
+            color: rgba(255, 255, 255, .85);
+        }
+
+        .hero button {
+            background: white;
+            color: #6655c7;
+            border: 0;
+            border-radius: 10px;
+            padding: 9px 15px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 15px;
+        }
+
+        .hero-icon {
+            position: absolute;
+            right: 12px;
+            bottom: 28px;
+            font-size: 72px;
+            color: rgba(255, 255, 255, .28);
+        }
+
+        /* Search */
+        .search {
+            height: 49px;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            gap: 10px;
+            border-radius: 15px;
+            margin-bottom: 24px;
+        }
+
+        .search i {
+            color: var(--muted);
+        }
+
+        .search input {
+            background: transparent;
+            color: var(--text);
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 13px;
+        }
+
+        /* Section */
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .section-head h3 {
+            font-size: 16px;
+        }
+
+        .section-head span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .categories {
+            display: flex;
+            gap: 9px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            margin-bottom: 22px;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat {
+            white-space: nowrap;
+            padding: 9px 15px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 11px;
+        }
+
+        .cat.active {
+            color: white;
+            background: linear-gradient(110deg, #8171f8, #36cbb8);
+            border-color: transparent;
+        }
+
+        /* Product grid */
+        .products {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .product {
+            border-radius: 17px;
+            overflow: hidden;
+            transition: transform .2s;
+        }
+
+        .product:active {
+            transform: scale(.97);
+        }
+
+        .product-image {
+            height: 155px;
+            position: relative;
+            overflow: hidden;
+            background: var(--surface2);
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .fav {
+            position: absolute;
+            top: 9px;
+            right: 9px;
+            background: rgba(15, 20, 40, .55);
+            color: white;
+            border: none;
+            width: 31px;
+            height: 31px;
+            border-radius: 50%;
+        }
+
+        .fav.active {
+            color: #ff719e;
+        }
+
+        .product-info {
+            padding: 11px;
+        }
+
+        .product-info h4 {
+            font-size: 12px;
+            min-height: 38px;
+            line-height: 1.5;
+        }
+
+        .product-info p {
+            color: var(--muted);
+            font-size: 10px;
+            margin: 4px 0 10px;
+        }
+
+        .product-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .price {
+            color: var(--secondary);
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .add-btn {
+            width: 33px;
+            height: 33px;
+            border: none;
+            border-radius: 11px;
+            color: white;
+            background: linear-gradient(135deg, #8974fa, #31cbb9);
+        }
+
+        /* Generic cards */
+        .card {
+            padding: 16px;
+            border-radius: 17px;
+            margin-bottom: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 55px 15px;
+            color: var(--muted);
+        }
+
+        .empty i {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        /* Cart */
+        .cart-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 16px;
+            margin-bottom: 11px;
+        }
+
+        .cart-item img {
+            width: 78px;
+            height: 78px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .cart-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cart-details h4 {
+            font-size: 12px;
+            margin: 4px 0;
+        }
+
+        .cart-details p {
+            color: var(--secondary);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .qty {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 9px;
+        }
+
+        .qty button {
+            width: 25px;
+            height: 25px;
+            border-radius: 8px;
+            color: var(--text);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+        }
+
+        .remove {
+            background: transparent;
+            color: var(--danger);
+            align-self: flex-start;
+            padding: 6px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 11px 0;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .summary-row.total {
+            border-top: 1px solid var(--border);
+            padding-top: 13px;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        /* Buttons */
+        .primary-btn {
+            display: block;
+            width: 100%;
+            border: none;
+            border-radius: 13px;
+            padding: 14px;
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            background: linear-gradient(110deg, #8270fa, #2ecbb7);
+            box-shadow: 0 8px 22px rgba(100, 105, 230, .2);
+            margin-top: 15px;
+        }
+
+        .secondary-btn {
+            width: 100%;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            outline: none;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 75px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+        }
+
+        /* Profile */
+        .profile-top {
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        .avatar {
+            width: 75px;
+            height: 75px;
+            border-radius: 25px;
+            margin: auto auto 12px;
+            display: grid;
+            place-items: center;
+            font-size: 27px;
+            color: white;
+            background: linear-gradient(135deg, #8b74ff, #31cbb7);
+        }
+
+        .profile-top h3 {
+            font-size: 17px;
+        }
+
+        .profile-top p {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .profile-row {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .profile-row i {
+            width: 20px;
+            color: var(--secondary);
+        }
+
+        .profile-row span {
+            flex: 1;
+            font-size: 12px;
+        }
+
+        /* Order history */
+        .order-card {
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 11px;
+        }
+
+        .order-card h4 {
+            font-size: 13px;
+        }
+
+        .order-card p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .status {
+            display: inline-block;
+            color: #38d9c5;
+            background: rgba(56, 217, 197, .12);
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            margin-top: 8px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .65);
+            z-index: 200;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 620px;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 18px;
+            border-radius: 23px 23px 0 0;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            animation: slide .25s ease;
+        }
+
+        @keyframes slide {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-close {
+            float: right;
+            width: 33px;
+            height: 33px;
+            border-radius: 50%;
+            border: none;
+            color: var(--text);
+            background: var(--surface2);
+        }
+
+        .modal-content img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin-top: 12px;
+        }
+
+        .modal-content h3 {
+            margin: 15px 0 7px;
+            font-size: 17px;
+        }
+
+        .modal-content p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 95px;
+            transform: translateX(-50%);
+            background: #222943;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 12px;
+            z-index: 500;
+            font-size: 11px;
+            display: none;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        /* Bottom nav */
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 100;
+            max-width: 620px;
+            margin: auto;
+            display: flex;
+            justify-content: space-around;
+            padding: 11px 5px calc(11px + env(safe-area-inset-bottom));
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+        }
+
+        .nav-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            min-width: 55px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 9px;
+        }
+
+        .nav-btn i {
+            font-size: 18px;
+        }
+
+        .nav-btn.active {
+            color: var(--secondary);
+        }
+
+        @media(min-width:500px) {
+            .products {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="aurora one"></div>
+    <div class="aurora two"></div>
+    <div class="aurora three"></div>
+
+    <div class="app">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+                <div>
+                    <h2>AURORA SHOP</h2>
+                    <p>Premium Online Shopping</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleTheme()" aria-label="Theme">
+                    <i class="fa-solid fa-moon" id="themeIcon"></i>
+                </button>
+                <button class="icon-btn" onclick="navigate('cart')" aria-label="Cart">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="count" id="cartCount">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- HOME PAGE -->
+        <section class="page active" id="homePage">
+
+            <div class="greeting">
+                <p id="welcomeText">សូមស្វាគមន៍មកកាន់ហាងយើងខ្ញុំ</p>
+                <h2>សួស្តី 👋 រីករាយថ្ងៃថ្មី!</h2>
+            </div>
+
+            <div class="hero">
+                <div class="hero-content">
+                    <small><i class="fa-solid fa-star"></i> SPECIAL OFFER</small>
+                    <h2>ស្វែងរកទំនិញ<br>ដែលអ្នកចូលចិត្ត!</h2>
+                    <p>Discover quality products at great prices.</p>
+                    <button onclick="document.getElementById('productArea').scrollIntoView({behavior:'smooth'})">
+                        ទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+                <i class="fa-solid fa-gift hero-icon"></i>
+            </div>
+
+            <div class="search glass">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchInput" placeholder="ស្វែងរកផលិតផល..." oninput="renderProducts()">
+                <i class="fa-solid fa-sliders"></i>
+            </div>
+
+            <div class="section-head">
+                <h3>ប្រភេទទំនិញ</h3>
+                <span>Categories</span>
+            </div>
+            <div class="categories" id="categories"></div>
+
+            <div id="productArea">
+                <div class="section-head">
+                    <h3>ផលិតផលពេញនិយម</h3>
+                    <span id="productCount">0 Products</span>
+                </div>
+                <div class="products" id="products"></div>
+            </div>
+        </section>
+
+        <!-- FAVORITES -->
+        <section class="page" id="favoritesPage">
+            <div class="section-head">
+                <h3><i class="fa-solid fa-heart" style="color:#f48acb"></i> ផលិតផលដែលចូលចិត្ត</h3>
+            </div>
+            <div class="products" id="favoritesList"></div>
+        </section>
+
+        <!-- CART -->
+        <section class="page" id="cartPage">
+            <div class="section-head">
+                <h3><i class="fa-solid fa-cart-shopping"></i> កន្ត្រកទំនិញ</h3>
+                <span id="cartLabel">My Cart</span>
+            </div>
+            <div id="cartItems"></div>
+            <div id="cartSummary"></div>
+        </section>
+
+        <!-- CHECKOUT -->
+        <section class="page" id="checkoutPage">
+            <div class="section-head">
+                <h3><i class="fa-solid fa-receipt"></i> ព័ត៌មានបញ្ជាទិញ</h3>
+            </div>
+
+            <form id="checkoutForm">
+                <div class="card glass">
+                    <div class="form-group">
+                        <label>ឈ្មោះអតិថិជន *</label>
+                        <input id="customerName" required placeholder="បញ្ចូលឈ្មោះ">
+                    </div>
+
+                    <div class="form-group">
+                        <label>លេខទូរស័ព្ទ *</label>
+                        <input id="customerPhone" type="tel" required placeholder="012345678">
+                    </div>
+
+                    <div class="form-group">
+                        <label>អាសយដ្ឋាន *</label>
+                        <textarea id="customerAddress" required
+                            placeholder="ខេត្ត ក្រុង ស្រុក ភូមិ ផ្លូវ..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ចំណាំបន្ថែម</label>
+                        <textarea id="customerNote" placeholder="ចំណាំ (Optional)"></textarea>
+                    </div>
+                </div>
+
+                <div class="card glass">
+                    <div class="section-head">
+                        <h3>សេចក្ដីសង្ខេប</h3>
+                    </div>
+                    <div id="checkoutSummary"></div>
+                </div>
+
+                <button class="primary-btn" type="submit">
+                    <i class="fa-brands fa-telegram"></i>
+                    បញ្ជាទិញតាម Telegram
+                </button>
+            </form>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="page" id="profilePage">
+            <div class="card glass profile-top">
+                <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                <h3 id="profileName">Guest Customer</h3>
+                <p id="profileUsername">Telegram Online Shopper</p>
+            </div>
+
+            <div class="card glass">
+                <div class="profile-row">
+                    <i class="fa-solid fa-user"></i>
+                    <span>ព័ត៌មានអតិថិជន</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+                <div class="profile-row" onclick="navigate('orders')">
+                    <i class="fa-solid fa-box"></i>
+                    <span>ប្រវត្តិការបញ្ជាទិញ</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+                <div class="profile-row" onclick="toggleTheme()">
+                    <i class="fa-solid fa-palette"></i>
+                    <span>ប្តូរ Theme</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+                <div class="profile-row" onclick="clearLocalData()">
+                    <i class="fa-solid fa-trash"></i>
+                    <span>សម្អាតទិន្នន័យក្នុងឧបករណ៍</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- ORDER HISTORY -->
+        <section class="page" id="ordersPage">
+            <div class="section-head">
+                <h3><i class="fa-solid fa-box-open"></i> ប្រវត្តិបញ្ជាទិញ</h3>
+            </div>
+            <div id="orderHistory"></div>
+        </section>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" data-page="home" onclick="navigate('home')">
+            <i class="fa-solid fa-house"></i><span>ទំព័រដើម</span>
+        </button>
+        <button class="nav-btn" data-page="favorites" onclick="navigate('favorites')">
+            <i class="fa-solid fa-heart"></i><span>ចូលចិត្ត</span>
+        </button>
+        <button class="nav-btn" data-page="cart" onclick="navigate('cart')">
+            <i class="fa-solid fa-cart-shopping"></i><span>កន្ត្រក</span>
+        </button>
+        <button class="nav-btn" data-page="profile" onclick="navigate('profile')">
+            <i class="fa-solid fa-user"></i><span>គណនី</span>
+        </button>
+    </nav>
+
+    <!-- PRODUCT MODAL -->
+    <div class="modal" id="productModal" onclick="closeOutside(event)">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+
+    <script>
+        /* =========================================
+           AURORA SHOP CONFIGURATION
+        ========================================= */
+
+        // ប្តូរទៅជា Username របស់ Telegram Bot របស់អ្នក
+        const CONFIG = {
+            botUsername: "BonaOnlinekh_bot",
+            currency: "$",
+            shippingFee: 2
+        };
+
+        /* =========================================
+           TELEGRAM SDK
+        ========================================= */
+
+        const tg = window.Telegram?.WebApp;
+
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            tg.setHeaderColor("#10152d");
+            tg.setBackgroundColor("#10152d");
+        }
+
+        // Telegram user
+        const telegramUser = tg?.initDataUnsafe?.user;
+
+        if (telegramUser) {
+            document.getElementById("welcomeText").textContent =
+                "សូមស្វាគមន៍ " + telegramUser.first_name;
+
+            document.getElementById("profileName").textContent =
+                [telegramUser.first_name, telegramUser.last_name]
+                    .filter(Boolean).join(" ");
+
+            document.getElementById("profileUsername").textContent =
+                telegramUser.username ? "@" + telegramUser.username : "Telegram Customer";
+        }
+
+        /* =========================================
+           PRODUCT DATA
+        ========================================= */
+
+        const PRODUCTS = [
+            {
+                id: 1,
+                name: "Premium T-Shirt",
+                khmer: "អាវយឺត Premium",
+                category: "fashion",
+                price: 12,
+                oldPrice: 15,
+                image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600",
+                description: "អាវយឺតសាច់ក្រណាត់ទន់ មានគុណភាពល្អ និងរចនាប័ទ្មទាន់សម័យ។"
+            },
+            {
+                id: 2,
+                name: "Nike Sport Shoes",
+                khmer: "ស្បែកជើងកីឡា",
+                category: "fashion",
+                price: 35,
+                oldPrice: 45,
+                image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
+                description: "ស្បែកជើងកីឡាមានគុណភាពល្អ ស្រួលពាក់ និងទាន់សម័យ។"
+            },
+            {
+                id: 3,
+                name: "Luxury Watch",
+                khmer: "នាឡិកាដៃ",
+                category: "accessories",
+                price: 25,
+                oldPrice: 30,
+                image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
+                description: "នាឡិកាដៃរចនាបែបប្រណីត សាកសមសម្រាប់ការប្រើប្រាស់ប្រចាំថ្ងៃ។"
+            },
+            {
+                id: 4,
+                name: "Fashion Bag",
+                khmer: "កាបូប Fashion",
+                category: "accessories",
+                price: 28,
+                oldPrice: 35,
+                image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600",
+                description: "កាបូបម៉ូដស្អាត ទំហំសមរម្យ និងងាយស្រួលប្រើប្រាស់។"
+            },
+            {
+                id: 5,
+                name: "Wireless Headphone",
+                khmer: "កាស Bluetooth",
+                category: "electronics",
+                price: 22,
+                oldPrice: 28,
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
+                description: "កាសឥតខ្សែមានសំឡេងច្បាស់ និងរចនាប័ទ្មទំនើប។"
+            },
+            {
+                id: 6,
+                name: "Classic Sunglasses",
+                khmer: "វ៉ែនតាម៉ូដ",
+                category: "accessories",
+                price: 10,
+                oldPrice: 14,
+                image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600",
+                description: "វ៉ែនតាម៉ូដស្រស់ស្អាត សាកសមសម្រាប់ការប្រើប្រាស់ប្រចាំថ្ងៃ។"
+            },
+            {
+                id: 7,
+                name: "Smart Watch",
+                khmer: "នាឡិកាឆ្លាតវៃ",
+                category: "electronics",
+                price: 40,
+                oldPrice: 49,
+                image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
+                description: "នាឡិកាឆ្លាតវៃសម្រាប់ការប្រើប្រាស់ប្រចាំថ្ងៃ។"
+            },
+            {
+                id: 8,
+                name: "Casual Backpack",
+                khmer: "កាបូបស្ពាយ",
+                category: "accessories",
+                price: 18,
+                oldPrice: 23,
+                image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
+                description: "កាបូបស្ពាយមានទំហំធំ និងសាកសមសម្រាប់ការធ្វើដំណើរ។"
+            }
+        ];
+
+        const CATEGORIES = [
+            { id: "all", name: "ទាំងអស់" },
+            { id: "fashion", name: "សម្លៀកបំពាក់" },
+            { id: "accessories", name: "គ្រឿងបន្លាស់" },
+            { id: "electronics", name: "អេឡិចត្រូនិក" }
+        ];
+
+        /* =========================================
+           SAFE LOCAL STORAGE
+        ========================================= */
+
+        function loadStorage(key, fallback) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : fallback;
+            } catch (error) {
+                return fallback;
+            }
+        }
+
+        function saveStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (error) {
+                toast("មិនអាចរក្សាទុកទិន្នន័យបានទេ");
+            }
+        }
+
+        let cart = loadStorage("aurora_cart", []);
+        let favorites = loadStorage("aurora_favorites", []);
+        let orders = loadStorage("aurora_orders", []);
+        let customer = loadStorage("aurora_customer", {});
+        let selectedCategory = "all";
+
+        if (!Array.isArray(cart)) cart = [];
+        if (!Array.isArray(favorites)) favorites = [];
+        if (!Array.isArray(orders)) orders = [];
+
+        // Remove invalid or modified cart entries
+        cart = cart.filter(item =>
+            PRODUCTS.some(p => p.id === item.id) &&
+            Number.isInteger(item.qty) && item.qty > 0
+        );
+
+        /* =========================================
+           UTILITIES
+        ========================================= */
+
+        function money(amount) {
+            return CONFIG.currency + Number(amount).toFixed(2);
+        }
+
+        function toast(message) {
+            const el = document.getElementById("toast");
+            el.textContent = message;
+            el.style.display = "block";
+
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                el.style.display = "none";
+            }, 2300);
+        }
+
+        function haptic(type = "light") {
+            try {
+                tg?.HapticFeedback?.impactOccurred(type);
+            } catch (e) { }
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        function productImage(url) {
+            return escapeHTML(url);
+        }
+
+        function getProduct(id) {
+            return PRODUCTS.find(p => p.id === id);
+        }
+
+        function saveCart() {
+            saveStorage("aurora_cart", cart);
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById("cartCount").textContent = count;
+        }
+
+        /* =========================================
+           CATEGORY RENDER
+        ========================================= */
+
+        function renderCategories() {
+            document.getElementById("categories").innerHTML =
+                CATEGORIES.map(cat => `
+      <button class="cat ${selectedCategory === cat.id ? "active" : ""}"
+        onclick="selectCategory('${cat.id}')">
+        ${cat.name}
+      </button>
+    `).join("");
+        }
+
+        function selectCategory(id) {
+            selectedCategory = id;
+            renderCategories();
+            renderProducts();
+        }
+
+        /* =========================================
+           PRODUCT RENDER
+        ========================================= */
+
+        function productCard(product) {
+            const liked = favorites.includes(product.id);
+
+            return `
+    <div class="product glass">
+      <div class="product-image" onclick="showProduct(${product.id})">
+        <img src="${productImage(product.image)}"
+          alt="${escapeHTML(product.khmer)}"
+          loading="lazy"
+          onerror="this.src='https://placehold.co/400x300?text=Product'">
+
+        <button class="fav ${liked ? "active" : ""}"
+          onclick="event.stopPropagation();toggleFavorite(${product.id})">
+          <i class="fa-solid fa-heart"></i>
+        </button>
+      </div>
+
+      <div class="product-info">
+        <h4>${escapeHTML(product.khmer)}</h4>
+        <p>${escapeHTML(product.name)}</p>
+
+        <div class="product-bottom">
+          <span class="price">${money(product.price)}</span>
+          <button class="add-btn" onclick="addToCart(${product.id})">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+        }
+
+        function renderProducts() {
+            const keyword = document.getElementById("searchInput")
+                .value.trim().toLowerCase();
+
+            const filtered = PRODUCTS.filter(product => {
+                const matchCategory =
+                    selectedCategory === "all" ||
+                    product.category === selectedCategory;
+
+                const matchSearch =
+                    product.name.toLowerCase().includes(keyword) ||
+                    product.khmer.toLowerCase().includes(keyword);
+
+                return matchCategory && matchSearch;
+            });
+
+            document.getElementById("productCount").textContent =
+                filtered.length + " Products";
+
+            document.getElementById("products").innerHTML =
+                filtered.length
+                    ? filtered.map(productCard).join("")
+                    : `<div class="empty" style="grid-column:1/-1">
+           <i class="fa-solid fa-box-open"></i>
+           <p>រកមិនឃើញផលិតផលទេ</p>
+         </div>`;
+        }
+
+        /* =========================================
+           PRODUCT DETAILS
+        ========================================= */
+
+        function showProduct(id) {
+            const p = getProduct(id);
+            if (!p) return;
+
+            document.getElementById("modalBody").innerHTML = `
+    <img src="${productImage(p.image)}" alt="${escapeHTML(p.khmer)}">
+    <h3>${escapeHTML(p.khmer)}</h3>
+    <p>${escapeHTML(p.description)}</p>
+
+    <div style="margin-top:18px">
+      <span class="price">${money(p.price)}</span>
+      <del style="color:var(--muted);font-size:12px;margin-left:8px">
+        ${money(p.oldPrice)}
+      </del>
+    </div>
+
+    <button class="primary-btn" onclick="addToCart(${p.id});closeModal()">
+      <i class="fa-solid fa-cart-plus"></i>
+      បន្ថែមទៅកន្ត្រក
+    </button>
+  `;
+
+            document.getElementById("productModal").classList.add("show");
+            haptic();
+        }
+
+        function closeModal() {
+            document.getElementById("productModal").classList.remove("show");
+        }
+
+        function closeOutside(event) {
+            if (event.target.id === "productModal") closeModal();
+        }
+
+        /* =========================================
+           FAVORITES
+        ========================================= */
+
+        function toggleFavorite(id) {
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(x => x !== id);
+                toast("បានដកចេញពីចំណូលចិត្ត");
+            } else {
+                favorites.push(id);
+                toast("បានបន្ថែមទៅចំណូលចិត្ត ❤️");
+            }
+
+            saveStorage("aurora_favorites", favorites);
+            renderProducts();
+            renderFavorites();
+            haptic();
+        }
+
+        function renderFavorites() {
+            const list = document.getElementById("favoritesList");
+            const items = PRODUCTS.filter(p => favorites.includes(p.id));
+
+            list.innerHTML = items.length
+                ? items.map(productCard).join("")
+                : `<div class="empty" style="grid-column:1/-1">
+         <i class="fa-solid fa-heart"></i>
+         <p>មិនទាន់មានផលិតផលដែលចូលចិត្តទេ</p>
+       </div>`;
+        }
+
+        /* =========================================
+           CART MANAGEMENT
+        ========================================= */
+
+        function addToCart(id) {
+            const product = getProduct(id);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === id);
+
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ id, qty: 1 });
+            }
+
+            saveCart();
+            toast("បានបន្ថែមទៅកន្ត្រករួចរាល់!");
+            haptic();
+        }
+
+        function changeQty(id, amount) {
+            const item = cart.find(x => x.id === id);
+            if (!item) return;
+
+            item.qty += amount;
+
+            if (item.qty <= 0) {
+                cart = cart.filter(x => x.id !== id);
+            }
+
+            saveCart();
+            renderCart();
+            haptic();
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(x => x.id !== id);
+            saveCart();
+            renderCart();
+            toast("បានលុបទំនិញចេញ");
+        }
+
+        function subtotal() {
+            return cart.reduce((sum, item) => {
+                const p = getProduct(item.id);
+                return sum + (p ? p.price * item.qty : 0);
+            }, 0);
+        }
+
+        function shipping() {
+            return cart.length ? CONFIG.shippingFee : 0;
+        }
+
+        function total() {
+            return subtotal() + shipping();
+        }
+
+        /* =========================================
+           CART RENDER
+        ========================================= */
+
+        function renderCart() {
+            const items = document.getElementById("cartItems");
+            const summary = document.getElementById("cartSummary");
+
+            cart = cart.filter(item =>
+                getProduct(item.id) && item.qty > 0
+            );
+            saveCart();
+
+            if (!cart.length) {
+                items.innerHTML = `
+      <div class="empty">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <h3>កន្ត្រកទំនិញទទេ</h3>
+        <p>សូមជ្រើសរើសផលិតផលរបស់អ្នក</p>
+        <button class="primary-btn" onclick="navigate('home')">
+          ទៅទិញទំនិញ
+        </button>
+      </div>
+    `;
+                summary.innerHTML = "";
+                return;
+            }
+
+            items.innerHTML = cart.map(item => {
+                const p = getProduct(item.id);
+
+                return `
+      <div class="cart-item glass">
+        <img src="${productImage(p.image)}" alt="${escapeHTML(p.khmer)}">
+
+        <div class="cart-details">
+          <h4>${escapeHTML(p.khmer)}</h4>
+          <p>${money(p.price * item.qty)}</p>
+
+          <div class="qty">
+            <button onclick="changeQty(${p.id},-1)">−</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty(${p.id},1)">+</button>
+          </div>
+        </div>
+
+        <button class="remove" onclick="removeItem(${p.id})">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      </div>
+    `;
+            }).join("");
+
+            summary.innerHTML = `
+    <div class="card glass">
+      <div class="summary-row">
+        <span>តម្លៃទំនិញ</span>
+        <b>${money(subtotal())}</b>
+      </div>
+      <div class="summary-row">
+        <span>ថ្លៃដឹកជញ្ជូន</span>
+        <b>${money(shipping())}</b>
+      </div>
+      <div class="summary-row total">
+        <span>សរុប</span>
+        <span class="price">${money(total())}</span>
+      </div>
+
+      <button class="primary-btn" onclick="navigate('checkout')">
+        បន្តការបញ្ជាទិញ
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  `;
+        }
+
+        /* =========================================
+           CHECKOUT
+        ========================================= */
+
+        function renderCheckout() {
+            if (!cart.length) {
+                toast("សូមបន្ថែមផលិតផលជាមុន!");
+                navigate("home");
+                return;
+            }
+
+            document.getElementById("checkoutSummary").innerHTML = `
+    <div class="summary-row">
+      <span>ចំនួនផលិតផល</span>
+      <b>${cart.reduce((s, x) => s + x.qty, 0)} មុខ</b>
+    </div>
+    <div class="summary-row">
+      <span>តម្លៃទំនិញ</span>
+      <b>${money(subtotal())}</b>
+    </div>
+    <div class="summary-row">
+      <span>ថ្លៃដឹកជញ្ជូន</span>
+      <b>${money(shipping())}</b>
+    </div>
+    <div class="summary-row total">
+      <span>តម្លៃសរុប</span>
+      <span class="price">${money(total())}</span>
+    </div>
+  `;
+
+            document.getElementById("customerName").value = customer.name || "";
+            document.getElementById("customerPhone").value = customer.phone || "";
+            document.getElementById("customerAddress").value = customer.address || "";
+            document.getElementById("customerNote").value = customer.note || "";
+        }
+
+        /* =========================================
+           TELEGRAM ORDER
+        ========================================= */
+
+        function buildOrder(order) {
+            let message = "🛍️ NEW ORDER - AURORA SHOP\n";
+            message += "━━━━━━━━━━━━━━━━━━\n";
+            message += "🧾 Order ID: " + order.id + "\n";
+            message += "👤 Customer: " + order.customer.name + "\n";
+            message += "📞 Phone: " + order.customer.phone + "\n";
+            message += "📍 Address: " + order.customer.address + "\n\n";
+            message += "📦 ORDER ITEMS\n";
+
+            order.items.forEach((item, index) => {
+                message += `${index + 1}. ${item.name}\n`;
+                message += `   ${item.qty} x ${money(item.price)} = ${money(item.price * item.qty)}\n`;
+            });
+
+            message += "\n━━━━━━━━━━━━━━━━━━\n";
+            message += "Subtotal: " + money(order.subtotal) + "\n";
+            message += "Shipping: " + money(order.shipping) + "\n";
+            message += "💰 TOTAL: " + money(order.total) + "\n";
+            message += "📝 Note: " + (order.customer.note || "None") + "\n";
+            message += "━━━━━━━━━━━━━━━━━━";
+
+            return message;
+        }
+
+        document.getElementById("checkoutForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            if (!cart.length) {
+                toast("កន្ត្រកទំនិញទទេ!");
+                return;
+            }
+
+            if (!/^[a-zA-Z0-9_]{5,32}$/.test(CONFIG.botUsername) ||
+                CONFIG.botUsername === "YOUR_BOT_USERNAME") {
+                toast("សូមកំណត់ Username របស់ Telegram Bot!");
+                return;
+            }
+
+            const name = document.getElementById("customerName").value.trim();
+            const phone = document.getElementById("customerPhone").value.trim();
+            const address = document.getElementById("customerAddress").value.trim();
+            const note = document.getElementById("customerNote").value.trim();
+
+            if (!name || !phone || !address) {
+                toast("សូមបំពេញព័ត៌មានទាំងអស់!");
+                return;
+            }
+
+            if (!/^[0-9+()\-\s]{7,20}$/.test(phone)) {
+                toast("សូមពិនិត្យលេខទូរស័ព្ទ!");
+                return;
+            }
+
+            // Save customer locally
+            customer = { name, phone, address, note };
+            saveStorage("aurora_customer", customer);
+
+            // Snapshot order before opening Telegram
+            const order = {
+                id: "AUR-" + Date.now().toString().slice(-9),
+                date: new Date().toISOString(),
+                customer: { ...customer },
+                items: cart.map(item => {
+                    const p = getProduct(item.id);
+                    return {
+                        id: p.id,
+                        name: p.khmer,
+                        price: p.price,
+                        qty: item.qty
+                    };
+                }),
+                subtotal: subtotal(),
+                shipping: shipping(),
+                total: total(),
+                status: "Pending"
+            };
+
+            // Save locally as pending order
+            orders.unshift(order);
+            saveStorage("aurora_orders", orders);
+
+            const message = buildOrder(order);
+
+            const telegramURL =
+                "https://t.me/" + CONFIG.botUsername +
+                "?text=" + encodeURIComponent(message);
+
+            if (tg) {
+                tg.openTelegramLink(telegramURL);
+            } else {
+                window.open(telegramURL, "_blank");
+            }
+
+            toast("បានរៀបចំ Order រួចរាល់!");
+
+            // Keep cart until customer has actually sent the message.
+            // This app cannot verify Telegram message delivery.
+            renderOrders();
+        });
+
+        /* =========================================
+           ORDER HISTORY
+        ========================================= */
+
+        function renderOrders() {
+            const container = document.getElementById("orderHistory");
+
+            if (!orders.length) {
+                container.innerHTML = `
+      <div class="empty">
+        <i class="fa-solid fa-box-open"></i>
+        <p>មិនទាន់មានប្រវត្តិបញ្ជាទិញទេ</p>
+      </div>
+    `;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+    <div class="order-card glass">
+      <h4>${escapeHTML(order.id)}</h4>
+      <p>${new Date(order.date).toLocaleString("km-KH")}</p>
+      <p>${order.items.length} ប្រភេទផលិតផល</p>
+      <p style="color:var(--secondary);font-weight:700">
+        ${money(order.total)}
+      </p>
+      <span class="status">Pending - រង់ចាំបញ្ជាក់</span>
+    </div>
+  `).join("");
+        }
+
+        /* =========================================
+           NAVIGATION
+        ========================================= */
+
+        function navigate(page) {
+            const validPages = [
+                "home", "favorites", "cart", "checkout", "profile", "orders"
+            ];
+
+            if (!validPages.includes(page)) return;
+
+            document.querySelectorAll(".page").forEach(el => {
+                el.classList.remove("active");
+            });
+
+            document.getElementById(page + "Page").classList.add("active");
+
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.page === page);
+            });
+
+            if (page === "cart") renderCart();
+            if (page === "checkout") renderCheckout();
+            if (page === "favorites") renderFavorites();
+            if (page === "orders") renderOrders();
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        /* =========================================
+           DARK / LIGHT THEME
+        ========================================= */
+
+        function toggleTheme() {
+            document.body.classList.toggle("light");
+
+            const light = document.body.classList.contains("light");
+
+            document.getElementById("themeIcon").className =
+                light ? "fa-solid fa-sun" : "fa-solid fa-moon";
+
+            localStorage.setItem("aurora_theme", light ? "light" : "dark");
+
+            if (tg) {
+                tg.setHeaderColor(light ? "#f3f5ff" : "#10152d");
+                tg.setBackgroundColor(light ? "#f3f5ff" : "#10152d");
+            }
+        }
+
+        function loadTheme() {
+            const saved = localStorage.getItem("aurora_theme");
+
+            if (saved === "light") {
+                document.body.classList.add("light");
+                document.getElementById("themeIcon").className = "fa-solid fa-sun";
+            }
+        }
+
+        /* =========================================
+           CLEAR LOCAL DATA
+        ========================================= */
+
+        function clearLocalData() {
+            const confirmClear = confirm(
+                "តើអ្នកពិតជាចង់សម្អាត Cart, Favorites និង Order History មែនទេ?"
+            );
+
+            if (!confirmClear) return;
+
+            cart = [];
+            favorites = [];
+            orders = [];
+
+            saveCart();
+            saveStorage("aurora_favorites", favorites);
+            saveStorage("aurora_orders", orders);
+
+            renderProducts();
+            renderFavorites();
+            renderCart();
+            renderOrders();
+
+            toast("បានសម្អាតទិន្នន័យរួចរាល់!");
+        }
+
+        /* =========================================
+           INITIALIZE
+        ========================================= */
+
+        function initializeApp() {
+            loadTheme();
+            renderCategories();
+            renderProducts();
+            renderFavorites();
+            renderCart();
+            renderOrders();
+            updateCartCount();
+        }
+
+        initializeApp();
+    </script>
+
+</body>
+
+</html>
